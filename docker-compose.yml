@@ -1,0 +1,62 @@
+services:
+  cex-signature-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cex-signature-service:latest
+    container_name: cex-signature-service
+    env_file:
+      - .env
+    environment:
+      # Spring Profile
+      SPRING_PROFILES_ACTIVE: cex
+
+      # JVM Configuration for CEX/SunPKCS11
+      JAVA_OPTS: >
+        -Djava.security.debug=${JAVA_SECURITY_DEBUG:-}
+        -Djava.library.path=/usr/lib64:/usr/lib64/pkcs11
+        -Dsun.security.pkcs11.allowSingleThreadedModules=true
+        -Dsun.security.pkcs11.disableKeyExtraction=true
+        -XX:+UseG1GC
+        -XX:+UseContainerSupport
+        -XX:MaxRAMPercentage=75.0
+        -Xms512m
+
+      # CEX Library Path
+      LD_LIBRARY_PATH: /usr/lib64:/usr/lib64/pkcs11
+
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+    devices:
+      # CEX crypto devices - required for hardware access
+      - /dev/z90crypt:/dev/z90crypt
+
+    volumes:
+      # CEX/opencryptoki configuration and runtime directories
+      - /etc/opencryptoki:/etc/opencryptoki:ro
+      - /var/lib/opencryptoki:/var/lib/opencryptoki:rw
+      - /usr/lib64/pkcs11:/usr/lib64/pkcs11:ro
+
+      # Optional: Application logs
+      - ./logs:/app/logs
+
+    networks:
+      - cex-network
+
+    restart: unless-stopped
+
+    # Security context for CEX device access
+    privileged: false
+    security_opt:
+      - label=disable
+
+
+networks:
+  cex-network:
+    driver: bridge
+    name: cex-network
+
+volumes:
+  cex-logs:
+    driver: local

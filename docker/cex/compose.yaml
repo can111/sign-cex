@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  cex-signature-service:
+    build:
+      # Compose dosyasının (docker/cex/compose.yaml) konumuna göre proje kökü
+      context: ../../
+      # Dockerfile yolu context'e göredir
+      dockerfile: ./docker/cex/Dockerfile
+      args:
+        # RHEL/UBI s390x OpenJDK 17 runtime
+        RUNTIME_IMAGE: registry.access.redhat.com/ubi9/openjdk-17-runtime:latest
+    container_name: cex-signature-service-cex
+    restart: unless-stopped
+
+    # Uygulama ortam değişkenleri
+    env_file:
+      - ../env/cex.env
+    environment:
+      # PKCS#11 debug (teşhis için önerilir)
+      - JAVA_TOOL_OPTIONS=-Dsun.security.pkcs11.debug=true
+      # RHEL/UBI üzerinde opencryptoki modül yolu
+      - PKCS11_LIBRARY_PATH=/usr/lib64/opencryptoki/libopencryptoki.so
+
+    ports:
+      - "8080:8080"
+
+    # Host'taki opencryptoki ve EP11 altyapısı ile uyum
+    privileged: true
+    devices:
+      - "/dev/z90crypt:/dev/z90crypt"
+    volumes:
+      - "/etc/opencryptoki:/etc/opencryptoki:ro"
+      - "/var/lib/opencryptoki:/var/lib/opencryptoki"
+      - "/usr/lib64/opencryptoki:/usr/lib64/opencryptoki:ro"
+
+    # Host pkcsslotd ile IPC paylaşımı (gerekliyse)
+    ipc: host
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  default:
+    name: cex-net

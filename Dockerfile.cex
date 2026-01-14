@@ -1,0 +1,60 @@
+# Multi-stage build for CEX Signature Service
+FROM maven:3.9-eclipse-temurin-21 AS build
+
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+
+# Build the application
+RUN mvn clean package -DskipTests -Pcex
+
+# Runtime image based on IBM Java for s390x
+FROM icr.io/appcafe/ibm-semeru-runtimes:open-21-jre-ubi
+
+# Install CEX/opencryptoki dependencies
+RUN microdnf update -y && \
+    microdnf install -y \
+        opencryptoki \
+        opensc \
+        curl \
+        && \
+    microdnf clean all
+
+# Create application user
+RUN useradd --create-home --shell /bin/bash app
+
+# Set working directory
+WORKDIR /app
+
+# Copy built jar
+COPY --from=build /app/target/*.jar app.jar
+
+# Create necessary directories
+RUN mkdir -p /var/lib/opencryptoki && \
+    mkdir -p /etc/opencryptoki && \
+    chown -R app:app /app /var/lib/opencryptoki
+
+# Switch to non-root user
+USER app
+
+# Expose port
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+# JVM optimizations for CEX
+ENV JAVA_OPTS="-XX:+UseG1GC \
+    -XX:+UseContainerSupport \
+    -XX:MaxRAMPercentage=75.0 \
+    -Djava.security.egd=file:/dev/./urandom \
+    -Djava.library.path=/usr/lib64:/usr/lib64/pkcs11 \
+    -Dsun.security.pkcs11.allowSingleThreadedModules=true \
+    -Dsun.security.pkcs11.disableKeyExtraction=true"
+
+# Spring profile
+ENV SPRING_PROFILES_ACTIVE=cex
+
+# Entry point
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+
+# Amaç: dist/*.zip dosyalarını /bundles altına kopyalayan minimal bir imaj oluşturur.
+# Build örneği:
+#   docker build -f docs/operations/scripts/Dockerfile.bundle -t cex-bundles:TAG .
+
+FROM alpine:3.20
+
+# /bundles dizini
+RUN mkdir -p /bundles
+
+# Root projenin dist klasöründeki tüm .zip'leri /bundles altına kopyala
+# Not: Build context kök dizin olmalıdır (repo root).
+COPY dist/*.zip /bundles/
+
+# Varsayılan komut: listeleme
+CMD ["/bin/sh", "-lc", "ls -l /bundles && echo 'Use docker cp or run --entrypoint cat to extract/stream bundles.'"]

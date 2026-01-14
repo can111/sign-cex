@@ -1,0 +1,158 @@
+Licensed Materials - Property of IBM, (C) Copyright IBM Corp  2012, 2024
+
+Release notes for IBM Z EP11 Support Program 4.1.2
+====================================================
+
+Content:
+--------
+1. Update summary
+2. Files and installation paths
+
+
+1. Update summary
+-----------------
+    2014-09-30    Version 1.0-0
+                  Initial release
+    2014-10-02    Version 1.0-1
+                  Update small details
+    2015-10-13    Version 1.1-0
+                  Add support for CEX5P on IBM z Systems z13
+    2016-06-02    Version 1.2.0-2
+                  Add Debian package
+                  Minor fix for TKE daemon
+                  Update on restrictions
+    2016-06-23    Version 1.2.0-3
+                  Minor documentation update
+    2016-08-19    Version 1.2.1-2
+                  Updates to documentation
+                  Bugfix release 0.5 of TKE daemon
+    2016-11-18    Version 1.2.2-1
+                  Bugfix release 0.6 of TKE daemon
+    2016-11-24    Version 1.2.2-2
+                  Updates to documentation
+    2017-08-09    Version 1.3.0-3
+                  Support CEX6P
+                  Some bugfixes and docu changes
+    2017-10-04    Version 1.3.1-0
+                  Fix CP descriptions in ep11 TKE daemon
+    2018-01-17    Version 1.3.2-0
+                  Fix CEX6P detection in ep11 TKE daemon
+    2018-09-25    Version 2.0.0-6
+                  Added new module and target API
+                  Extended ep11 header files
+                  Added new ep11 TKE daemon with new authentication mode
+                  Added new ep11info tool
+                  Removed 31 Bit support
+                  Bugfixes and docu updates
+    2019-12-12    Version 3.0.0-5
+                  Support CEX7P
+                  API ordinal increase
+                  flexible handling of module with old and new APIs
+                  PKCS#11 2.40 compliance, including ECDH derive parameter
+                  Long user ID support (32 chars) for TKE daemon
+                  Enhancements to ep11info tool
+                  Bugfixes and docu updates
+    2020-01-17    Version 3.0.1-0
+                  Fall back to IPv4 socket when needed
+    2020-02-10    Version 3.0.1-1
+                  packaging fix for ep11TKEd README
+    2022-03-03    Version 3.1.0-0
+                  CEX8 toleration support
+    2022-06-03    Version 3.1.0-5
+                  Attribute toleration mode
+                  OpenSSL support fixes
+                  bug fixes and documentation updates
+    2022-10-30    Version 4.0.0-4
+                  TLS support for TKE daemon
+                  CEX8 exploitation:
+                  - Kyber support
+                  - New Dilithium Variants support
+                  Removal of deprecated APIs
+                  Removal of deprecated target mode
+                  no attribute toleration
+                  bug fixes and documentation updates
+    2023-12-18    Version 4.1.0
+                  BLS support
+                  supports module API version 5 and 6
+                  adds LoginExtended/LogoutExtended APIs
+                  adds FIPS mode support
+                  bug fixes and documentation updates
+                  change TKEd user from nobody to ep11tke
+    2024-03-20    Version 4.1.1
+                  bug fixes and documentation updates
+    2024-07-11    Version 4.1.2
+                  fixed bug in BLS aggregation mechanism
+
+2. Files and installation paths
+-------------------------------
+
+The 3 RPMs ep11-host-4.1.2-(nn).s390x, ep11-host-devel-4.1.2-(nn).s390x, and
+ep11-host-static-4.1.2-(nn).s390x install the following files:
+
+        /etc/apparmor.d/usr.sbin.ep11TKEd
+        /etc/ep11/ep11tked.conf
+        /etc/pam.d/ep11tked
+        /usr/bin/ep11info
+        /usr/lib/systemd/system/ep11TKEd.service
+        /usr/lib64/libep11.a.4.1.2
+        /usr/lib64/libep11.so.4.1.2
+        /usr/sbin/ep11TKEd
+        /usr/share/doc/ep11/CHANGELOG
+        /usr/share/doc/ep11/LICENSE
+        /usr/share/doc/ep11/LICENSE_LA
+        /usr/share/doc/ep11/README.md
+        /usr/share/doc/ep11/README_TKED.md
+        /usr/share/doc/ep11/notices
+        /usr/share/man/man1/ep11info.1.gz
+
+        /usr/include/ep11/ep11.h
+        /usr/include/ep11/ep11adm.h
+        /usr/lib64/pkgconfig/ep11.pc
+        /usr/lib64/libep11.so
+        /usr/share/doc/ep11/ep11-structure.pdf
+
+        /usr/lib64/libep11.a
+        /usr/lib64/libep11.a.4
+        /usr/lib64/libep11.a.4.1.2
+        /usr/include/ep11/platform.h
+        /usr/share/doc/ep11/examples/ep11-app.c
+
+The 3 Debian packages libep11_4.1.2-(nn)_s390x.deb,
+libep11-dev_4.1.2-(nn)_s390x.deb, and libep11-static_4.1.2-(nn)_s390x.deb
+install the following files:
+
+        /usr/bin/ep11info
+        /usr/sbin/ep11TKEd
+        /usr/share/doc/libep11/LICENSE
+        /usr/share/doc/libep11/LICENSE_LA
+        /usr/share/doc/libep11/README.md
+        /usr/share/doc/libep11/README_TKED.md
+        /usr/share/doc/libep11/copyright
+        /usr/share/doc/libep11/changelog.Debian.gz
+        /usr/share/man/man1/ep11info.1.gz
+        /lib/systemd/system/ep11TKEd.service
+        /etc/ep11/ep11tked.conf
+        /etc/pam.d/ep11tked
+        /etc/apparmor.d/usr.sbin.ep11TKEd
+        /usr/lib/libep11.so.4
+        /usr/lib/libep11.so.4.1.2
+
+        /usr/include/ep11/ep11adm.h
+        /usr/include/ep11/ep11.h
+        /usr/lib/pkgconfig/ep11.pc
+        /usr/share/doc/libep11-dev/ep11-structure.pdf
+        /usr/share/doc/libep11-dev/copyright
+        /usr/share/doc/libep11-dev/changelog.Debian.gz
+        /usr/include/ep11-host-devel
+
+        /usr/lib/libep11.a
+        /usr/lib/libep11.a.4
+        /usr/lib/libep11.a.4.1.2
+        /usr/include/ep11/platform.h
+        /usr/share/doc/libep11-static/copyright
+        /usr/share/doc/libep11-static/changelog.Debian.gz
+        /usr/share/doc/libep11-static/examples/ep11-app.c
+
+(nn) denotes the actual build level 
+
+Licensed Materials - Property of IBM, (C) Copyright IBM Corp  2012, 2024

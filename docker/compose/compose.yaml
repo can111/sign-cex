@@ -1,0 +1,96 @@
+services:
+
+  # SoftHSM service (only for softhsm profile)
+  softhsm:
+    profiles: ["softhsm"]
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile.hsm
+    container_name: cex-softhsm
+    env_file:
+      - ../env/softhsm.env
+    volumes:
+      - softhsm_data:/var/lib/softhsm/tokens
+      - ../../config/pkcs11/softhsm2.conf:/etc/softhsm/softhsm2.conf:ro
+      - ../../config/pkcs11:/etc/softhsm
+      - softhsm_lib:/usr/lib/softhsm
+    networks:
+      - cex-network
+    healthcheck:
+      test: ["CMD", "softhsm2-util", "--show-slots"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # App service for SoftHSM (separate due to volumes)
+  cex-signature-service-softhsm:
+    profiles: ["softhsm"]
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile
+      args:
+        WITH_SOFTHSM: "true"
+        RUNTIME_IMAGE: eclipse-temurin:17-jdk-jammy
+    container_name: cex-signature-service
+    env_file:
+      - ../env/softhsm.env
+    ports:
+      - "8080:8080"
+    volumes:
+      # SoftHSM mounts (harmless for other profiles)
+      - softhsm_lib:/usr/lib/softhsm:ro
+      - softhsm_data:/var/lib/softhsm/tokens
+      - ../../config/pkcs11/softhsm2.conf:/etc/softhsm/softhsm2.conf:ro
+      # SQLite data persistence
+      - sqlite_data:/root/.cex-signature
+    networks:
+      - cex-network
+    depends_on:
+      softhsm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  
+
+  # CEX (LinuxONE/EP11) app service (uses openCryptoki/EP11 image)
+  cex-signature-service-cex:
+    profiles: ["cex"]
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile.cex
+      args:
+        RUNTIME_IMAGE: eclipse-temurin:17-jdk-jammy
+    container_name: cex-signature-service-cex
+    env_file:
+      - ../env/cex.env
+    ports:
+      - "8080:8080"
+    privileged: true
+    devices:
+      - "/dev/z90crypt:/dev/z90crypt"
+    volumes:
+      - "/etc/opencryptoki:/etc/opencryptoki:ro"
+      - "/var/lib/opencryptoki:/var/lib/opencryptoki"
+      - "/usr/lib64/pkcs11:/usr/lib64/pkcs11:ro"
+    networks:
+      - cex-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  softhsm_data:
+  softhsm_lib:
+  sqlite_data:
+
+networks:
+  cex-network:
+    driver: bridge
+
+

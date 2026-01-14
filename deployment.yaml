@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cex-signature-service
+  labels:
+    app: cex-signature-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cex-signature-service
+  template:
+    metadata:
+      labels:
+        app: cex-signature-service
+    spec:
+      containers:
+        - name: cex-signature-service
+          # Image placeholder - to be replaced by CI/CD
+          image: image-registry.openshift-image-registry.svc:5000/cex-project/cex-signature-service:latest
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+            # Port 12358 is NOT exposed here as a listening port because this app works as a gRPC CLIENT.
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+            - name: CEX_HSM_HOST
+              value: "hpvs-grep11-server.internal" # Update with actual HPVS address
+            - name: CEX_HSM_PORT
+              value: "12358"
+            - name: SERVER_PORT
+              value: "8080"
+          resources:
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cex-signature-service
+  labels:
+    app: cex-signature-service
+spec:
+  selector:
+    app: cex-signature-service
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      name: http
+  type: ClusterIP

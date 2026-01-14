@@ -1,0 +1,39 @@
+FROM ubuntu:22.04
+
+# Install SoftHSM2 and required packages
+RUN apt-get update && apt-get install -y \
+    softhsm2 \
+    libsofthsm2 \
+    opensc \
+    openssl \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create HSM directory
+RUN mkdir -p /var/lib/softhsm/tokens
+
+# Initialize SoftHSM2
+RUN softhsm2-util --init-token --slot 0 --label "CEX_TOKEN" --pin 1234 --so-pin 1234
+
+# Create configuration file
+RUN echo "directories.tokendir = /var/lib/softhsm/tokens" > /etc/softhsm/softhsm2.conf
+
+# Set permissions
+RUN chmod 755 /var/lib/softhsm/tokens
+
+# Expose port for HSM management (optional)
+EXPOSE 8080
+
+# Create startup script
+RUN echo '#!/bin/bash\n\
+echo "Starting SoftHSM2..."\n\
+echo "Token directory: /var/lib/softhsm/tokens"\n\
+echo "Configuration: /etc/softhsm/softhsm2.conf"\n\
+echo "Slot 0 initialized with PIN: 1234"\n\
+echo "SoftHSM2 is ready for use"\n\
+# Keep container running\n\
+tail -f /dev/null' > /start-hsm.sh
+
+RUN chmod +x /start-hsm.sh
+
+CMD ["/start-hsm.sh"] 

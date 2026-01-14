@@ -1,0 +1,47 @@
+LICENSE INFORMATION
+
+The Programs listed below are licensed under the following License Information terms and conditions in addition to the Program license terms previously agreed to by Client and IBM. If Client does not have previously agreed to license terms in effect for the Program, the International License Agreement for Non-Warranted Programs (i125-5589-06) applies.
+
+Program Name (Program Number):
+IBM Z Enterprise PKCS #11 (EP11) Support Program 4.1 (Tool)
+
+The following standard terms apply to Licensee's use of the Program.
+
+Limited Use Program
+
+This Program is supplied only for use with named hardware or hardware configuration(s) identified below or upgrades to them. Licensee is prohibited from using this Program in connection with any other hardware.
+
+Named hardware or hardware configuration(s):
+Crypto Express4S / 4765
+Crypto Express5S / 4767
+Crypto Express6S / 4768
+Crypto Express7S / 4769
+Crypto Express8S / 4770
+
+Modifiable Third Party Code
+
+To the extent, if any, in the NOTICES file IBM identifies third party code as "Modifiable Third Party Code," IBM authorizes Licensee to 1) modify the Modifiable Third Party Code and 2) reverse engineer the Program modules that directly interface with the Modifiable Third Party Code provided that it is only for the purpose of debugging Licensee's modifications to such third party code. IBM's service and support obligations, if any, apply only to the unmodified Program.
+
+Redistributables
+
+The Program includes components that are Redistributable and they are listed below. Redistributables may be distributed, in object-code form, only as part of Licensee's value-added application that was developed using the Program ("Licensee's Application") and only to support use of Licensee's Application. If the Redistributables include a Java Runtime Environment, Licensee must also include other non-Java Redistributables with Licensee's Application. Licensee may not remove any copyright or notice files contained in the Redistributables or use IBM's, it's suppliers' or distributors' names or trademarks in connection with the marketing of Licensee's Application without IBM's or that supplier's or distributor's prior written consent. Licensee's license agreement with the end user must be at least as protective of IBM as the terms of this Agreement.
+
+IBM, its suppliers and distributors provide the Redistributables and related documentation without obligation of support and "AS IS", WITH NO WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING THE WARRANTY OF TITLE, NON-INFRINGEMENT OR NON-INTERFERENCE AND THE IMPLIED WARRANTIES AND CONDITIONS OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. 
+
+The following are Redistributables:
+All Include files in this directory (or subdirectories of these directory) may be redistributed in object and source form:
+- /usr/include/ep11
+All sample files in this directory (or subdirectories of these directory) may be redistributed in object and source form:
+- /usr/share/doc/ep11/sample
+
+Source Components and Sample Materials
+
+The Program includes components in source code form ("Source Components"), or other materials identified as Sample Materials or both. Licensee may copy and modify Source Components and Sample Materials for internal use only within the limits of the license rights under this Agreement; provided, however, that Licensee may not alter or delete any copyright information or notices contained in the Source Components or Sample Materials. IBM provides the Source Components and Sample Materials without obligation of support and "AS IS", WITH NO WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING THE WARRANTY OF TITLE, NON-INFRINGEMENT OR NON-INTERFERENCE AND THE IMPLIED WARRANTIES AND CONDITIONS OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+For Source Components and Sample Materials listed as Redistributables, Licensee may redistribute modified versions of those Source Components or Sample Materials consistent with the terms of this license and any instructions in the Program's accompanying documentation, if any.
+
+
+L/N: L-SSLN-AALKMK
+D/N: L-SSLN-AALKMK
+P/N: L-SSLN-AALKMK
+

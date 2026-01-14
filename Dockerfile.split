@@ -1,0 +1,64 @@
+# Dockerfile.split
+# Targeted for s390x (IBM Z) OpenShift split-deployment architecture.
+# Does NOT include native PKCS11 drivers (opencryptoki) as it uses gRPC to talk to HPVS.
+
+# Stage 1: Build
+FROM maven:3.9.6-eclipse-temurin-17-ubi9-minimal AS builder
+WORKDIR /workspace
+
+# Copy configuration
+COPY pom.xml .
+COPY .mvn ./.mvn
+COPY mvnw .
+COPY mvnw.cmd .
+
+# Go offline to cache dependencies (if possible, otherwise just continue)
+# This step is optional but speeds up repeated builds
+RUN ./mvnw -B dependency:go-offline || true
+
+# Copy source and build
+COPY src ./src
+RUN ./mvnw -B -DskipTests package
+
+# Stage 2: Runtime
+# Using Red Hat UBI8 with OpenJDK 17
+FROM registry.access.redhat.com/ubi8/openjdk-17:1.18
+
+# Switch to root to configure if necessary, although UBI images usually have a default user
+USER root
+
+# Clean up any potential restrictions (optional, mostly for safety)
+# minimal installations usually don't have much to clean
+
+# Create a non-root app user (UBI8 openjdk-17 often defines 'default' or similar, but let's be explicit if needed)
+# However, the base image usually sets USER to 185 (jboss/java) or similar.
+# Let's inspect the environment or just stick to standard practices.
+# We will create a dedicated directory.
+
+WORKDIR /app
+
+# Copy JAR from builder
+COPY --from=builder /workspace/target/cex-signature-service-*.jar /app/app.jar
+
+# Configuration for pure Java gRPC (no native libraries needed here)
+# We set standard Java options.
+ENV JAVA_OPTS="-Djava.security.egd=file:/dev/./urandom -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+
+# Expose HTTP port for the API
+EXPOSE 8080
+
+# Switch to non-root user (id 1001 is common, or rely on image default)
+# The UBI8 openjdk image runs as 'default' (185) by default.
+USER 185
+
+# Health Check (assuming curl is available, if not we might need to install it in root mode above)
+# UBI8 OpenJDK image usually has headers-only or microdnf.
+# Let's check availability. If not present, we can just use the java-based probe or rely on k8s probes.
+# For Dockerfile specific HEALTHCHECK:
+# HEALTHCHECK CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+# Entrypoint
+# Note: No --add-exports for sun.security.pkcs11 are strictly needed here if we are NOT using the SunPKCS11 provider locally.
+# The previous Dockerfile had them because it WAS using local HSM.
+# Here we talk gRPC.
+CMD ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  cex-signature-service:
+    image: cex-signature-service:latest
+    container_name: cex-signature-service
+    env_file:
+      - .env
+    environment:
+      # Override defaults from .env if needed
+      SPRING_PROFILES_ACTIVE: cex
+
+      # JVM Configuration for CEX/SunPKCS11  
+      JAVA_OPTS: >
+        -Djava.security.debug=sunpkcs11,pkcs11,provider
+        -Djava.library.path=/usr/lib64:/usr/lib64/pkcs11
+        -Dsun.security.pkcs11.allowSingleThreadedModules=true
+        -Dsun.security.pkcs11.disableKeyExtraction=true
+        -XX:+UseG1GC
+        -Xmx1g
+        -Xms512m
+
+      # CEX specific environment
+      LD_LIBRARY_PATH: /usr/lib64:/usr/lib64/pkcs11
+
+      # ICA library support (uncomment if ICA is installed for hardware acceleration)
+      # LD_LIBRARY_PATH: /usr/lib64:/usr/lib64/pkcs11${ICA_LIBRARY_PATH:+:${ICA_LIBRARY_PATH}}
+      # JAVA_OPTS with ICA: -Djava.library.path=/usr/lib64:/usr/lib64/pkcs11${ICA_LIBRARY_PATH:+:${ICA_LIBRARY_PATH}}
+
+    ports:
+      - "8080:8080"
+
+    devices:
+      # CEX crypto devices
+      - /dev/z90crypt:/dev/z90crypt
+
+    volumes:
+      # CEX/opencryptoki configuration and runtime
+      - /etc/opencryptoki:/etc/opencryptoki:ro
+      - /var/lib/opencryptoki:/var/lib/opencryptoki:rw
+      - /usr/lib64/pkcs11:/usr/lib64/pkcs11:ro
+
+      # Optional: ICA library for hardware acceleration (uncomment if available)
+      # - /usr/lib/ica:/usr/lib/ica:ro
+      # - /usr/lib64/ica:/usr/lib64/ica:ro
+
+    restart: unless-stopped
+
+    # Security context for CEX device access
+    privileged: false
+    security_opt:
+      - label=disable
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

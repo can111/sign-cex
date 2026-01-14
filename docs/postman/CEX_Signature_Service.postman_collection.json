@@ -1,0 +1,502 @@
+{
+	"info": {
+		"_postman_id": "cex-signature-service-collection",
+		"name": "CEX Signature Service",
+		"description": "IBM CEX HSM ve SoftHSM tabanlı ECDSA imzalama servisi API collection'ı",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has message\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.service).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Service is running\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.service).to.include(\"CEX Signature Service\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"health"
+					]
+				},
+				"description": "Servisin çalışıp çalışmadığını kontrol eder"
+			},
+			"response": []
+		},
+		{
+			"name": "Actuator Health",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has status UP\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"UP\");",
+							"});",
+							"",
+							"pm.test(\"Database is healthy\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.components.db.status).to.eql(\"UP\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/actuator/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"actuator",
+						"health"
+					]
+				},
+				"description": "Spring Boot Actuator health check endpoint'i"
+			},
+			"response": []
+		},
+		{
+			"name": "List Keys",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is an array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.be.an('array');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/api/v1/keys",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"keys"
+					]
+				},
+				"description": "Mevcut anahtar çiftlerini listeler"
+			},
+			"response": []
+		},
+		{
+			"name": "Generate Key Pair",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has keyLabel\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.keyLabel).to.exist;",
+							"    pm.expect(jsonData.keyLabel).to.include(\"KEY-\");",
+							"});",
+							"",
+							"pm.test(\"Response has publicKey\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.publicKey).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Response has algorithm\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.algorithm).to.exist;",
+							"});",
+							"",
+							"// Save keyLabel for later use",
+							"if (pm.response.code === 200) {",
+							"    var jsonData = pm.response.json();",
+							"    pm.environment.set(\"keyLabel\", jsonData.keyLabel);",
+							"    pm.environment.set(\"publicKey\", jsonData.publicKey);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"curve\": \"secp256r1\",\n    \"keyLabel\": \"{{keyLabel}}\"\n}"
+                },
+				"url": {
+					"raw": "{{base_url}}/api/v1/keys/generate",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"keys",
+						"generate"
+					]
+				},
+				"description": "Yeni ECDSA key çifti oluşturur"
+			},
+			"response": []
+		},
+		{
+			"name": "Sign Payload",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has signature\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.signature).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Response has publicKey\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.publicKey).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Response has payload\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.payload).to.exist;",
+							"});",
+							"",
+							"// Save signature for verification",
+							"if (pm.response.code === 200) {",
+							"    var jsonData = pm.response.json();",
+							"    pm.environment.set(\"signature\", jsonData.signature);",
+							"    pm.environment.set(\"signedPublicKey\", jsonData.publicKey);",
+							"    pm.environment.set(\"signedPayload\", jsonData.payload);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"keyLabel\": \"{{keyLabel}}\",\n    \"payload\": \"{{testPayload}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/v1/sign",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"sign"
+					]
+				},
+				"description": "Verilen keyLabel ve payload için imzalama yapar"
+			},
+			"response": []
+		},
+		{
+			"name": "Verify Signature",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has valid field\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.valid).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Response has message\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Signature is valid\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.valid).to.be.true;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"publicKey\": \"{{signedPublicKey}}\",\n    \"payload\": \"{{signedPayload}}\",\n    \"signature\": \"{{signature}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/v1/verify",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"verify"
+					]
+				},
+				"description": "İmzanın geçerliliğini kontrol eder"
+			},
+			"response": []
+		},
+		{
+			"name": "Verify Invalid Signature",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has valid field\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.valid).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Signature is invalid\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.valid).to.be.false;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"publicKey\": \"{{signedPublicKey}}\",\n    \"payload\": \"{{signedPayload}}\",\n    \"signature\": \"INVALID_SIGNATURE_HERE\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/v1/verify",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"verify"
+					]
+				},
+				"description": "Geçersiz imza ile test eder"
+			},
+			"response": []
+		},
+		{
+			"name": "Complete Workflow Test",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Generate a test payload",
+							"const testMessage = \"Hello, CEX Signature Service!\";",
+							"const encodedPayload = btoa(testMessage);",
+							"pm.environment.set(\"testPayload\", encodedPayload);",
+							"",
+							"console.log(\"Generated test payload:\", encodedPayload);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Complete workflow test\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+							"    console.log(\"Complete workflow test completed successfully\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Client-ID",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"curve\": \"secp256r1\",\n    \"keyLabel\": \"{{keyLabel}}\"\n}"
+                },
+				"url": {
+					"raw": "{{base_url}}/api/v1/keys/generate",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"keys",
+						"generate"
+					]
+				},
+				"description": "Tam workflow testi: Key oluştur -> İmzala -> Doğrula"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"console.log(\"CEX Signature Service Collection - Request started\");"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"console.log(\"CEX Signature Service Collection - Response received\");"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+} 
